@@ -3,11 +3,13 @@ import type {
   CompareResponse,
   Graph3DResponse,
   GraphMode,
+  HospitalDirectoryResponse,
   OntologyResponse,
   OverviewResponse,
   QueriesListResponse,
   QueryExecutionResult,
   SaveTurtleResponse,
+  SemanticPathResponse,
 } from '../types/hospital'
 
 const API_BASE = ''
@@ -25,6 +27,11 @@ export const hospitalApi = {
   getOverview: () => requestJson<OverviewResponse>('/api/overview'),
   getGraph3D: () => requestJson<Graph3DResponse>('/api/graph'),
   getAnalytics: () => requestJson<AnalyticsResponse>('/api/analytics'),
+  getDirectory: () => requestJson<HospitalDirectoryResponse>('/api/hospital/directory'),
+  findSemanticPath: (source: string, target: string) =>
+    requestJson<SemanticPathResponse>(
+      `/api/path?source=${encodeURIComponent(source)}&target=${encodeURIComponent(target)}`
+    ),
   listQueries: () => requestJson<QueriesListResponse>('/api/queries'),
   runStaticQuery: (qid: number, mode: GraphMode = 'reasoned') =>
     requestJson<QueryExecutionResult>(`/api/queries/${qid}?mode=${mode}`),

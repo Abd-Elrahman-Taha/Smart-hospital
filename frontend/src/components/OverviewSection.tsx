@@ -20,6 +20,7 @@ import type {
 import { HospitalGraph2D } from './HospitalGraph2D'
 import { type CameraPresetKey, HospitalGraph3D } from './HospitalGraph3D'
 import { CountUp, ShinyText, SpotlightCard } from './ReactBits'
+import { SemanticPathFinder } from './SemanticPathFinder'
 
 interface OverviewSectionProps {
   overview: OverviewResponse
@@ -54,7 +55,7 @@ export function OverviewSection({
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55 }}
-        className="relative overflow-hidden rounded-3xl border border-[#D4AF6E]/20 bg-gradient-to-br from-[#0D1823]/95 via-[#070E15]/95 to-[#05090D] p-7 lg:p-10"
+        className="luxury-hero relative overflow-hidden rounded-3xl p-7 lg:p-10"
       >
         <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#D4AF6E]/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-teal-500/10 blur-3xl" />
@@ -305,6 +306,9 @@ export function OverviewSection({
           ))}
         </div>
       </SpotlightCard>
+
+      {/* Live Semantic Shortest-Path Connection Tracer */}
+      <SemanticPathFinder nodes={graphData.nodes} />
     </div>
   )
 }

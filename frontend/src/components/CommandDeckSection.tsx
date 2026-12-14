@@ -26,6 +26,7 @@ import {
   FaTimesCircle,
 } from 'react-icons/fa'
 import { HiOutlineSparkles } from 'react-icons/hi2'
+import { useTheme } from '../context/ThemeContext'
 import { hospitalApi } from '../services/api'
 import type {
   CompareResponse,
@@ -95,6 +96,7 @@ export function CommandDeckSection({
   queriesList,
   comparison,
 }: CommandDeckSectionProps) {
+  const { isLight } = useTheme()
   const [mode, setMode] = useState<GraphMode>('reasoned')
   const [cmdInput, setCmdInput] = useState('')
   const [activeCode, setActiveCode] = useState<string>('Q3')
@@ -570,18 +572,22 @@ export function CommandDeckSection({
               <div className="h-[260px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={view.data.rows}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                    <XAxis dataKey="code" stroke="#8E9BA8" />
-                    <YAxis stroke="#8E9BA8" />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke={isLight ? 'rgba(16,34,44,0.09)' : 'rgba(255,255,255,0.06)'}
+                    />
+                    <XAxis dataKey="code" stroke={isLight ? '#4A5E6C' : '#8E9BA8'} />
+                    <YAxis stroke={isLight ? '#4A5E6C' : '#8E9BA8'} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#081018',
-                        border: '1px solid rgba(212,175,110,0.4)',
+                        backgroundColor: isLight ? '#FFFFFF' : '#081018',
+                        border: '1px solid rgba(176,132,56,0.42)',
                         borderRadius: 10,
+                        color: isLight ? '#10222C' : '#F4F1EA',
                       }}
                     />
-                    <Bar dataKey="before" name="Before" fill="#334155" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="after" name="After OWL" fill="#D4AF6E" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="before" name="Before" fill={isLight ? '#94A3B8' : '#334155'} radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="after" name="After OWL" fill={isLight ? '#B5893D' : '#D4AF6E'} radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -708,19 +714,26 @@ export function CommandDeckSection({
                     <div className="h-[220px] w-full">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={autoChart.data}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                          <CartesianGrid
+                            strokeDasharray="3 3"
+                            stroke={isLight ? 'rgba(16,34,44,0.09)' : 'rgba(255,255,255,0.06)'}
+                          />
                           <XAxis
                             dataKey="name"
-                            stroke="#8E9BA8"
-                            tick={{ fill: '#E2E8F0', fontSize: 11 }}
+                            stroke={isLight ? '#4A5E6C' : '#8E9BA8'}
+                            tick={{ fill: isLight ? '#10222C' : '#E2E8F0', fontSize: 11 }}
                           />
-                          <YAxis stroke="#8E9BA8" tick={{ fill: '#8E9BA8', fontSize: 11 }} />
+                          <YAxis
+                            stroke={isLight ? '#4A5E6C' : '#8E9BA8'}
+                            tick={{ fill: isLight ? '#4A5E6C' : '#8E9BA8', fontSize: 11 }}
+                          />
                           <Tooltip
                             formatter={(v) => [`${Number(v).toLocaleString()}${autoChart.unit}`, 'Value']}
                             contentStyle={{
-                              backgroundColor: '#081018',
-                              border: '1px solid rgba(212,175,110,0.4)',
+                              backgroundColor: isLight ? '#FFFFFF' : '#081018',
+                              border: '1px solid rgba(176,132,56,0.42)',
                               borderRadius: 10,
+                              color: isLight ? '#10222C' : '#F4F1EA',
                             }}
                           />
                           {autoChart.threshold && (

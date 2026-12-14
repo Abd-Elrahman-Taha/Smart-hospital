@@ -21,6 +21,7 @@ import {
   FaProjectDiagram,
   FaUserMd,
 } from 'react-icons/fa'
+import { useTheme } from '../context/ThemeContext'
 import type { AnalyticsResponse, CompareResponse } from '../types/hospital'
 import { CountUp, SpotlightCard } from './ReactBits'
 
@@ -29,20 +30,23 @@ interface AnalyticsSectionProps {
   comparison: CompareResponse
 }
 
-const PIE_COLORS = ['#D4AF6E', '#1FB8A6', '#F43F5E', '#38BDF8', '#A78BFA']
-
-const TOOLTIP_STYLE = {
-  backgroundColor: '#081018',
-  border: '1px solid rgba(212, 175, 110, 0.38)',
-  borderRadius: 12,
-  fontSize: 12,
-  color: '#F4F1EA',
-}
+const PIE_COLORS = ['#B5893D', '#0D8A7B', '#E11D48', '#0284C7', '#7C3AED']
 
 export function AnalyticsSection({
   analytics,
   comparison,
 }: AnalyticsSectionProps) {
+  const { isLight } = useTheme()
+  const TOOLTIP_STYLE = {
+    backgroundColor: isLight ? '#FFFFFF' : '#081018',
+    border: '1px solid rgba(176, 132, 56, 0.42)',
+    borderRadius: 12,
+    fontSize: 12,
+    color: isLight ? '#10222C' : '#F4F1EA',
+  }
+  const GRID_STROKE = isLight ? 'rgba(16, 34, 44, 0.09)' : 'rgba(255,255,255,0.06)'
+  const AXIS_TICK = isLight ? '#10222C' : '#F4F1EA'
+  const AXIS_MUTED = isLight ? '#4A5E6C' : '#8E9BA8'
   const totalCost = analytics.treatmentCosts.reduce((sum, x) => sum + x.costEgp, 0)
   const avgCriticalBpm =
     analytics.avgBpmBySeverity.find((s) => s.severity === 'Critical')?.avgBpm || 112
@@ -120,17 +124,17 @@ export function AnalyticsSection({
                 layout="vertical"
                 margin={{ left: 10, right: 20 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
                 <XAxis
                   type="number"
                   stroke="#8E9BA8"
-                  tick={{ fill: '#8E9BA8', fontSize: 11 }}
+                  tick={{ fill: AXIS_MUTED, fontSize: 11 }}
                 />
                 <YAxis
                   type="category"
                   dataKey="patient"
                   stroke="#8E9BA8"
-                  tick={{ fill: '#F4F1EA', fontSize: 12 }}
+                  tick={{ fill: AXIS_TICK, fontSize: 12 }}
                   width={76}
                 />
                 <Tooltip
@@ -170,9 +174,9 @@ export function AnalyticsSection({
           <div className="h-[270px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={analytics.patientVitals}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                <XAxis dataKey="patient" stroke="#8E9BA8" tick={{ fill: '#F4F1EA', fontSize: 12 }} />
-                <YAxis domain={[0, 140]} stroke="#8E9BA8" tick={{ fill: '#8E9BA8', fontSize: 11 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
+                <XAxis dataKey="patient" stroke={AXIS_MUTED} tick={{ fill: AXIS_TICK, fontSize: 12 }} />
+                <YAxis domain={[0, 140]} stroke={AXIS_MUTED} tick={{ fill: AXIS_MUTED, fontSize: 11 }} />
                 <Tooltip
                   formatter={(v) => [`${v} BPM`, 'Heart Rate']}
                   contentStyle={TOOLTIP_STYLE}
@@ -225,9 +229,9 @@ export function AnalyticsSection({
                     <stop offset="95%" stopColor="#D4AF6E" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                <XAxis dataKey="severity" stroke="#8E9BA8" tick={{ fill: '#F4F1EA', fontSize: 12 }} />
-                <YAxis domain={[50, 130]} stroke="#8E9BA8" tick={{ fill: '#8E9BA8', fontSize: 11 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
+                <XAxis dataKey="severity" stroke={AXIS_MUTED} tick={{ fill: AXIS_TICK, fontSize: 12 }} />
+                <YAxis domain={[50, 130]} stroke={AXIS_MUTED} tick={{ fill: AXIS_MUTED, fontSize: 11 }} />
                 <Tooltip
                   formatter={(v) => [`${v} BPM`, 'Average BPM']}
                   contentStyle={TOOLTIP_STYLE}
@@ -377,11 +381,11 @@ export function AnalyticsSection({
           <div className="h-[230px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={analytics.entityDistribution}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
                 <XAxis
                   dataKey="category"
                   stroke="#8E9BA8"
-                  tick={{ fill: '#CBD5E1', fontSize: 10 }}
+                  tick={{ fill: AXIS_TICK, fontSize: 10 }}
                 />
                 <YAxis allowDecimals={false} stroke="#8E9BA8" tick={{ fill: '#8E9BA8', fontSize: 11 }} />
                 <Tooltip contentStyle={TOOLTIP_STYLE} />

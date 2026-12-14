@@ -5,6 +5,7 @@ import { AnalyticsSection } from './components/AnalyticsSection'
 import { ClinicalSuitesSection } from './components/ClinicalSuitesSection'
 import { CommandDeckSection } from './components/CommandDeckSection'
 import type { CameraPresetKey } from './components/HospitalGraph3D'
+import { HospitalTicker } from './components/HospitalTicker'
 import { Navbar } from './components/Navbar'
 import { OverviewSection } from './components/OverviewSection'
 import { ReasoningLabSection } from './components/ReasoningLabSection'
@@ -15,6 +16,7 @@ import type {
   CompareResponse,
   Graph3DResponse,
   GraphMode,
+  HospitalDirectoryResponse,
   NavTab,
   OntologyResponse,
   OverviewResponse,
@@ -28,6 +30,7 @@ export default function App() {
   const [overview, setOverview] = useState<OverviewResponse | null>(null)
   const [graphData, setGraphData] = useState<Graph3DResponse | null>(null)
   const [analytics, setAnalytics] = useState<AnalyticsResponse | null>(null)
+  const [directory, setDirectory] = useState<HospitalDirectoryResponse | null>(null)
   const [queriesList, setQueriesList] = useState<QueriesListResponse | null>(null)
   const [comparison, setComparison] = useState<CompareResponse | null>(null)
   const [ontology, setOntology] = useState<OntologyResponse | null>(null)
@@ -42,10 +45,11 @@ export default function App() {
     setLoading(true)
     setError(null)
     try {
-      const [ov, gr, an, ql, cmp, ont] = await Promise.all([
+      const [ov, gr, an, dir, ql, cmp, ont] = await Promise.all([
         hospitalApi.getOverview(),
         hospitalApi.getGraph3D(),
         hospitalApi.getAnalytics(),
+        hospitalApi.getDirectory(),
         hospitalApi.listQueries(),
         hospitalApi.getComparison(),
         hospitalApi.getOntology(),
@@ -53,6 +57,7 @@ export default function App() {
       setOverview(ov)
       setGraphData(gr)
       setAnalytics(an)
+      setDirectory(dir)
       setQueriesList(ql)
       setComparison(cmp)
       setOntology(ont)
@@ -71,10 +76,10 @@ export default function App() {
     loadAllData()
   }, [])
 
-  const handleLocatePatientIn3D = (patientId: string) => {
+  const handleLocateEntityIn3D = (entityId: string) => {
     setGraphMode('reasoned')
     setActiveTab('observatory')
-    setFocusNodeId(patientId)
+    setFocusNodeId(entityId)
     window.scrollTo({ top: 360, behavior: 'smooth' })
   }
 
@@ -91,6 +96,7 @@ export default function App() {
     overview &&
     graphData &&
     analytics &&
+    directory &&
     queriesList &&
     comparison &&
     ontology
@@ -106,6 +112,11 @@ export default function App() {
         metrics={overview?.metrics ?? null}
       />
 
+      <HospitalTicker
+        metrics={overview?.metrics ?? null}
+        allConsistent={directory?.allConsistent ?? true}
+      />
+
       <main className="mx-auto max-w-[1480px] px-5 py-7 lg:px-8 lg:py-9">
         {loading ? (
           <div className="luxury-panel flex min-h-[70vh] flex-col items-center justify-center rounded-3xl p-10 text-center">
@@ -114,7 +125,7 @@ export default function App() {
               <div className="absolute inset-2 animate-pulse rounded-full bg-[#D4AF6E]/15" />
             </div>
             <h2 className="mt-6 font-display text-3xl font-medium text-[#F4F1EA]">
-              Initializing OWL 2 RL Semantic Observatory
+              Initializing Smart Hospital Semantic Observatory
             </h2>
             <p className="mt-2 font-mono text-xs text-[#8E9BA8]">
               Materializing deductive closure from untouched Final.py (291 → 1,470 triples)...
@@ -142,7 +153,6 @@ export default function App() {
           </div>
         ) : (
           <>
-            {/* Keep Observatory mounted to prevent GPU context flash on tab switching */}
             <div className={activeTab === 'observatory' ? 'block' : 'hidden'}>
               <OverviewSection
                 overview={overview}
@@ -179,7 +189,8 @@ export default function App() {
                   {activeTab === 'suites' && (
                     <ClinicalSuitesSection
                       patients={overview.patients}
-                      onLocateIn3D={handleLocatePatientIn3D}
+                      directory={directory}
+                      onLocateIn3D={handleLocateEntityIn3D}
                     />
                   )}
 
@@ -198,6 +209,7 @@ export default function App() {
                     <ReasoningLabSection
                       comparison={comparison}
                       ontology={ontology}
+                      directory={directory}
                     />
                   )}
                 </motion.div>
@@ -208,7 +220,7 @@ export default function App() {
       </main>
 
       {/* Luxury Architectural Footer */}
-      <footer className="mt-10 border-t border-[#D4AF6E]/15 bg-[#04070B]/90">
+      <footer className="no-print mt-10 border-t border-[#D4AF6E]/15 bg-[#04070B]/90">
         <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-4 px-5 py-6 text-xs text-[#7D8C9A] lg:px-8">
           <div className="flex items-center gap-2.5">
             <FaShieldAlt className="h-4 w-4 text-[#D4AF6E]" />

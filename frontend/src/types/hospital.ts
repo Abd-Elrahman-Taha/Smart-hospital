@@ -19,6 +19,7 @@ export interface PatientProfile {
   roomId: string | null
   roomIsIcu: boolean
   department: string
+  ancestorDepartments?: string[]
   condition: string
   severity: string
   device: string | null
@@ -218,4 +219,86 @@ export interface SaveTurtleResponse {
   bytes: number
   triples: number
   message: string
+}
+
+export interface HospitalDepartment {
+  id: string
+  name: string
+  parentId: string | null
+  parentName: string | null
+  inferredAncestors: string[]
+}
+
+export interface HospitalRoom {
+  id: string
+  name: string
+  roomClass: 'ICURoom' | 'WardRoom' | 'Room'
+  isIcu: boolean
+  departmentId: string | null
+  department: string
+  wing: string
+  occupants: PatientProfile[]
+  maxBpm: number | null
+}
+
+export interface HospitalDoctor {
+  id: string
+  name: string
+  specialty: string
+  assertedTypes: string[]
+  inferredTypes: string[]
+  department: string | null
+  patients: Array<{ id: string; name: string }>
+  collaborators: Array<{ id: string; name: string; inferred: boolean }>
+}
+
+export interface HospitalNurse {
+  id: string
+  name: string
+  department: string | null
+  patients: Array<{ id: string; name: string }>
+  inferredSuperclasses: string[]
+}
+
+export interface ConsistencyCheck {
+  classA: string
+  classB: string
+  countA: number
+  countB: number
+  violations: string[]
+  passed: boolean
+}
+
+export interface HospitalDirectoryResponse {
+  departments: HospitalDepartment[]
+  rooms: HospitalRoom[]
+  doctors: HospitalDoctor[]
+  nurses: HospitalNurse[]
+  consistencyChecks: ConsistencyCheck[]
+  allConsistent: boolean
+}
+
+export interface SemanticPathStep {
+  from: string
+  fromLabel: string
+  to: string
+  toLabel: string
+  predicate: string
+  direction: 'forward' | 'reverse'
+  inferred: boolean
+}
+
+export interface SemanticPathResult {
+  found: boolean
+  hops: number
+  inferredHops: number
+  steps: SemanticPathStep[]
+}
+
+export interface SemanticPathResponse {
+  source: { id: string; label: string }
+  target: { id: string; label: string }
+  asserted: SemanticPathResult
+  reasoned: SemanticPathResult
+  error?: string
 }

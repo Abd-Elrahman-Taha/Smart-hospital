@@ -32,6 +32,7 @@ import type {
   GraphMode,
   GraphNode3D,
 } from '../types/hospital'
+import { useTheme } from '../context/ThemeContext'
 import { EntityDossier } from './EntityDossier'
 
 export type CameraPresetKey = 'overview' | 'icu' | 'nadia' | 'doctors' | 'departments'
@@ -115,11 +116,13 @@ function SpriteBadge({
   badge,
   variant,
   position,
+  isLight,
 }: {
   text: string
   badge?: string
   variant: 'active' | 'nadia' | 'critical' | 'default'
   position: [number, number, number]
+  isLight: boolean
 }) {
   const { texture, aspect } = useMemo(() => {
     const canvas = document.createElement('canvas')
@@ -148,7 +151,25 @@ function SpriteBadge({
     ctx.beginPath()
     ctx.roundRect(1.5, 1.5, width - 3, height - 3, r)
 
-    if (variant === 'active') {
+    if (isLight) {
+      if (variant === 'active') {
+        ctx.fillStyle = 'rgba(255, 253, 249, 0.97)'
+        ctx.strokeStyle = 'rgba(154, 113, 44, 0.95)'
+        ctx.lineWidth = 2.4
+      } else if (variant === 'nadia') {
+        ctx.fillStyle = 'rgba(255, 250, 240, 0.96)'
+        ctx.strokeStyle = 'rgba(154, 113, 44, 0.85)'
+        ctx.lineWidth = 2.1
+      } else if (variant === 'critical') {
+        ctx.fillStyle = 'rgba(255, 245, 247, 0.95)'
+        ctx.strokeStyle = 'rgba(190, 18, 60, 0.78)'
+        ctx.lineWidth = 2
+      } else {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.93)'
+        ctx.strokeStyle = 'rgba(154, 113, 44, 0.45)'
+        ctx.lineWidth = 1.6
+      }
+    } else if (variant === 'active') {
       ctx.fillStyle = 'rgba(10, 18, 27, 0.94)'
       ctx.strokeStyle = 'rgba(235, 208, 157, 0.9)'
       ctx.lineWidth = 2.2
@@ -171,8 +192,11 @@ function SpriteBadge({
     // Main label text
     ctx.font = '600 22px "Plus Jakarta Sans", system-ui, sans-serif'
     ctx.textBaseline = 'middle'
-    ctx.fillStyle =
-      variant === 'active' || variant === 'nadia'
+    ctx.fillStyle = isLight
+      ? variant === 'critical'
+        ? '#9F1239'
+        : '#10222C'
+      : variant === 'active' || variant === 'nadia'
         ? '#FAF0D7'
         : variant === 'critical'
           ? '#FFE4E6'
@@ -182,8 +206,13 @@ function SpriteBadge({
     // Optional BPM / OWL micro-badge
     if (badge) {
       ctx.font = '600 18px "JetBrains Mono", monospace'
-      ctx.fillStyle =
-        variant === 'nadia'
+      ctx.fillStyle = isLight
+        ? variant === 'nadia'
+          ? '#8C6220'
+          : variant === 'critical'
+            ? '#BE123C'
+            : '#0B6E61'
+        : variant === 'nadia'
           ? '#F3D082'
           : variant === 'critical'
             ? '#FDA4AF'
@@ -197,7 +226,7 @@ function SpriteBadge({
     tex.magFilter = THREE.LinearFilter
     tex.needsUpdate = true
     return { texture: tex, aspect: width / height }
-  }, [text, badge, variant])
+  }, [text, badge, variant, isLight])
 
   useEffect(() => {
     return () => {
@@ -256,7 +285,7 @@ class WebGLErrorBoundary extends Component<
 // -----------------------------------------------------------------------------
 // Architectural Luxury Floor Pavilion
 // -----------------------------------------------------------------------------
-function ArchitecturalPavilion() {
+function ArchitecturalPavilion({ isLight }: { isLight: boolean }) {
   const ringRef = useRef<THREE.Group>(null)
 
   useFrame((_, delta) => {
@@ -270,11 +299,19 @@ function ArchitecturalPavilion() {
       <group ref={ringRef}>
         {[3.2, 5.8, 8.6, 11.4].map((radius, idx) => (
           <mesh key={radius}>
-            <ringGeometry args={[radius - 0.018, radius + 0.018, 96]} />
+            <ringGeometry args={[radius - 0.02, radius + 0.02, 96]} />
             <meshBasicMaterial
-              color={idx % 2 === 0 ? '#D4AF6E' : '#1FB8A6'}
+              color={
+                isLight
+                  ? idx % 2 === 0
+                    ? '#A87928'
+                    : '#0D8A7B'
+                  : idx % 2 === 0
+                    ? '#D4AF6E'
+                    : '#1FB8A6'
+              }
               transparent
-              opacity={idx === 0 ? 0.22 : 0.13 - idx * 0.02}
+              opacity={isLight ? 0.34 - idx * 0.05 : idx === 0 ? 0.22 : 0.13 - idx * 0.02}
               side={THREE.DoubleSide}
             />
           </mesh>
@@ -284,11 +321,11 @@ function ArchitecturalPavilion() {
       <mesh position={[0, 0, -0.02]}>
         <circleGeometry args={[12.0, 64]} />
         <meshStandardMaterial
-          color="#060C12"
-          roughness={0.7}
-          metalness={0.4}
+          color={isLight ? '#E7E1D5' : '#060C12'}
+          roughness={isLight ? 0.82 : 0.7}
+          metalness={isLight ? 0.12 : 0.4}
           transparent
-          opacity={0.78}
+          opacity={isLight ? 0.85 : 0.78}
         />
       </mesh>
     </group>
@@ -345,6 +382,7 @@ function RelationshipArc({
   highlighted,
   dimmed,
   showPulse,
+  isLight,
 }: {
   edge: GraphEdge3D
   start: [number, number, number]
@@ -352,6 +390,7 @@ function RelationshipArc({
   highlighted: boolean
   dimmed: boolean
   showPulse: boolean
+  isLight: boolean
 }) {
   const pulseRef = useRef<THREE.Mesh>(null)
   const curve = useMemo(() => {
@@ -380,9 +419,25 @@ function RelationshipArc({
     pulseRef.current.position.copy(pt)
   })
 
-  const color = edge.inferred ? '#E6C27A' : '#2DD4BF'
-  const opacity = highlighted ? 0.92 : dimmed ? 0.06 : edge.inferred ? 0.54 : 0.24
-  const lineWidth = highlighted ? 2.1 : edge.inferred ? 1.35 : 0.9
+  const color = edge.inferred
+    ? isLight
+      ? '#A87928'
+      : '#E6C27A'
+    : isLight
+      ? '#0D8A7B'
+      : '#2DD4BF'
+  const opacity = highlighted
+    ? 0.94
+    : dimmed
+      ? 0.08
+      : edge.inferred
+        ? isLight
+          ? 0.72
+          : 0.54
+        : isLight
+          ? 0.36
+          : 0.24
+  const lineWidth = highlighted ? 2.1 : edge.inferred ? 1.4 : 0.95
 
   return (
     <group>
@@ -401,7 +456,17 @@ function RelationshipArc({
       {showPulse && (
         <mesh ref={pulseRef}>
           <sphereGeometry args={[highlighted ? 0.075 : 0.055, 10, 10]} />
-          <meshBasicMaterial color={edge.inferred ? '#FFE6AD' : '#7BF1E1'} />
+          <meshBasicMaterial
+            color={
+              edge.inferred
+                ? isLight
+                  ? '#8C6220'
+                  : '#FFE6AD'
+                : isLight
+                  ? '#0B6E61'
+                  : '#7BF1E1'
+            }
+          />
         </mesh>
       )}
     </group>
@@ -418,6 +483,7 @@ function ClinicalNode3D({
   hovered,
   dimmed,
   showLandmarkLabel,
+  isLight,
   onSelect,
   onHover,
 }: {
@@ -427,6 +493,7 @@ function ClinicalNode3D({
   hovered: boolean
   dimmed: boolean
   showLandmarkLabel: boolean
+  isLight: boolean
   onSelect: (id: string) => void
   onHover: (id: string | null) => void
 }) {
@@ -435,7 +502,8 @@ function ClinicalNode3D({
   const outerRingRef = useRef<THREE.Mesh>(null)
   const meshRef = useRef<THREE.Mesh>(null)
 
-  const color = getNodeColor(node, mode)
+  const rawColor = getNodeColor(node, mode)
+  const color = isLight && rawColor === '#F4F1EA' ? '#2B4858' : rawColor
   const isCriticalReasoned = node.isCriticalCare && mode === 'reasoned'
   const isNadiaReasoned = node.id === 'Pat_Nadia' && mode === 'reasoned'
   const isIcu = node.isIcuRoom
@@ -601,6 +669,7 @@ function ClinicalNode3D({
           badge={badgeText}
           variant={badgeVariant}
           position={[0, baseRadius + 0.56, 0]}
+          isLight={isLight}
         />
       )}
     </group>
@@ -627,6 +696,7 @@ export function HospitalGraph3D({
   externalPreset,
   onExternalActionHandled,
 }: HospitalGraph3DProps) {
+  const { isLight } = useTheme()
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null)
   const [activePreset, setActivePreset] = useState<CameraPresetKey>('overview')
@@ -847,7 +917,11 @@ export function HospitalGraph3D({
       </div>
 
       {/* FULL-WIDTH 3D WEBGL VIEWPORT */}
-      <div className="relative h-[580px] w-full bg-[#04080C] lg:h-[630px]">
+      <div
+        className={`relative h-[580px] w-full lg:h-[630px] ${
+          isLight ? 'bg-[#F2EDE3]' : 'bg-[#04080C]'
+        }`}
+      >
         {/* Hover Micro-Status Pill (Top-Left of Canvas, subtle) */}
         {hoveredNode && !selectedNode && (
           <div className="pointer-events-none absolute top-3 left-4 z-20 flex items-center gap-2 rounded-full border border-[#D4AF6E]/45 bg-[#070F18]/92 px-3 py-1 text-xs backdrop-blur-md">
@@ -867,27 +941,33 @@ export function HospitalGraph3D({
             gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
             onPointerMissed={() => setSelectedNodeId(null)}
           >
-            <color attach="background" args={['#04080C']} />
-            <fog attach="fog" args={['#04080C', 18, 42]} />
+            <color attach="background" args={[isLight ? '#F2EDE3' : '#04080C']} />
+            <fog attach="fog" args={[isLight ? '#F2EDE3' : '#04080C', 20, 44]} />
 
             {/* Luxury Studio & Clinical Lighting */}
-            <ambientLight intensity={0.48} color="#DCE7F3" />
-            <hemisphereLight args={['#F5E5C6', '#0A1926', 0.55]} />
-            <directionalLight position={[10, 14, 10]} intensity={1.35} color="#F6E2B8" />
-            <pointLight position={[-9, 4, 8]} intensity={1.4} distance={26} color="#1FB8A6" />
-            <pointLight position={[0, 1.5, 6]} intensity={0.9} distance={18} color="#F43F5E" />
-            <pointLight position={[0, 7, 0]} intensity={1.1} distance={20} color="#E6C27A" />
+            <ambientLight intensity={isLight ? 0.92 : 0.48} color={isLight ? '#FFFFFF' : '#DCE7F3'} />
+            <hemisphereLight
+              args={isLight ? ['#FFFDF9', '#D6CFC0', 0.85] : ['#F5E5C6', '#0A1926', 0.55]}
+            />
+            <directionalLight
+              position={[10, 14, 10]}
+              intensity={isLight ? 1.15 : 1.35}
+              color={isLight ? '#FFF5E0' : '#F6E2B8'}
+            />
+            <pointLight position={[-9, 4, 8]} intensity={isLight ? 0.7 : 1.4} distance={26} color="#1FB8A6" />
+            <pointLight position={[0, 1.5, 6]} intensity={isLight ? 0.45 : 0.9} distance={18} color="#F43F5E" />
+            <pointLight position={[0, 7, 0]} intensity={isLight ? 0.65 : 1.1} distance={20} color="#E6C27A" />
 
             <Sparkles
-              count={90}
+              count={85}
               scale={[22, 13, 22]}
               size={1.6}
               speed={0.22}
-              opacity={0.32}
-              color="#E8C987"
+              opacity={isLight ? 0.25 : 0.32}
+              color={isLight ? '#A87928' : '#E8C987'}
             />
 
-            <ArchitecturalPavilion />
+            <ArchitecturalPavilion isLight={isLight} />
 
             {visibleEdges.map((edge) => {
               const sNode = nodeMap.get(edge.source)
@@ -915,6 +995,7 @@ export function HospitalGraph3D({
                   highlighted={highlighted}
                   dimmed={dimmed}
                   showPulse={showPulse}
+                  isLight={isLight}
                 />
               )
             })}
@@ -930,6 +1011,7 @@ export function HospitalGraph3D({
                   hovered={hoveredNodeId === node.id}
                   dimmed={dimmed}
                   showLandmarkLabel={showLabels}
+                  isLight={isLight}
                   onSelect={focusNode}
                   onHover={setHoveredNodeId}
                 />

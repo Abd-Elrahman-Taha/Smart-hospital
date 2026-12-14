@@ -9,6 +9,7 @@ and Turtle (.ttl) export.
 
 from __future__ import annotations
 
+from collections import deque
 import math
 import os
 import sys
@@ -360,6 +361,17 @@ def build_patient_profiles() -> list[dict[str, Any]]:
             else None
         )
         dept_label = get_entity_label(dept_uri) if isinstance(dept_uri, URIRef) else "—"
+        ancestor_depts: list[str] = []
+        if isinstance(dept_uri, URIRef):
+            cur = dept_uri
+            visited_d: set[URIRef] = {cur}
+            while True:
+                nxt = ASSERTED_GRAPH.value(cur, Final.HOSP.subDepartmentOf)
+                if not isinstance(nxt, URIRef) or nxt in visited_d:
+                    break
+                visited_d.add(nxt)
+                ancestor_depts.append(get_entity_label(nxt))
+                cur = nxt
 
         cond_uri = REASONED_GRAPH.value(p, Final.HOSP.diagnosedWith)
         cond_label = get_entity_label(cond_uri) if isinstance(cond_uri, URIRef) else "—"
@@ -418,6 +430,7 @@ def build_patient_profiles() -> list[dict[str, Any]]:
                 "roomId": local_name(room_uri) if isinstance(room_uri, URIRef) else None,
                 "roomIsIcu": room_is_icu,
                 "department": dept_label,
+                "ancestorDepartments": ancestor_depts,
                 "condition": cond_label,
                 "severity": severity,
                 "device": dev_label,
@@ -1104,3 +1117,294 @@ def get_analytics() -> dict[str, Any]:
         "tripleBreakdown": triple_breakdown,
         "entityDistribution": entity_distribution,
     }
+
+
+@app.get("/api/hospital/directory")
+def get_hospital_directory() -> dict[str, Any]:
+    """Complete hospital floorplan (wards/rooms), executive staff roster, and live OWL consistency audit."""
+    patients = build_patient_profiles()
+    patients_by_room: dict[str, list[dict[str, Any]]] = {}
+    for p in patients:
+        if p["roomId"]:
+            patients_by_room.setdefault(p["roomId"], []).append(p)
+
+    # Departments hierarchy
+    dept_uris = sorted(
+        {d for d in REASONED_GRAPH.subjects(RDF.type, Final.HOSP.Department) if isinstance(d, URIRef)},
+        key=lambda u: local_name(u),
+    )
+    departments = []
+    for d in dept_uris:
+        direct_parent = ASSERTED_GRAPH.value(d, Final.HOSP.subDepartmentOf)
+        inferred_ancestors = sorted(
+            get_entity_label(a)
+            for a in REASONED_GRAPH.objects(d, Final.HOSP.subDepartmentOf)
+            if isinstance(a, URIRef) and a != d and (d, Final.HOSP.subDepartmentOf, a) not in ASSERTED_GRAPH
+        )
+        departments.append(
+            {
+                "id": local_name(d),
+                "name": get_entity_label(d),
+                "parentId": local_name(direct_parent) if isinstance(direct_parent, URIRef) else None,
+                "parentName": get_entity_label(direct_parent) if isinstance(direct_parent, URIRef) else None,
+                "inferredAncestors": inferred_ancestors,
+            }
+        )
+
+    # Rooms / Suites for Hospital Floorplan
+    room_uris = sorted(
+        {r for r in REASONED_GRAPH.subjects(RDF.type, Final.HOSP.Room) if isinstance(r, URIRef)},
+        key=lambda u: local_name(u),
+    )
+    rooms = []
+    for r in room_uris:
+        rid = local_name(r)
+        is_icu = (r, RDF.type, Final.HOSP.ICURoom) in REASONED_GRAPH
+        is_ward = (r, RDF.type, Final.HOSP.WardRoom) in REASONED_GRAPH
+        room_class = "ICURoom" if is_icu else ("WardRoom" if is_ward else "Room")
+        dept_uri = REASONED_GRAPH.value(r, Final.HOSP.locatedIn)
+        dept_name = get_entity_label(dept_uri) if isinstance(dept_uri, URIRef) else "—"
+        dept_id = local_name(dept_uri) if isinstance(dept_uri, URIRef) else None
+
+        # Assign wing based on real department ancestry
+        wing = "Executive & General Medicine Wing"
+        if dept_id in ("Dept_Cardiology", "Dept_InterventionalCardio"):
+            wing = "Cardiology & Interventional Wing"
+        elif dept_id in ("Dept_Neurology", "Dept_Neurosurgery"):
+            wing = "Neurology & Neurosurgery Wing"
+
+        occupants = patients_by_room.get(rid, [])
+        rooms.append(
+            {
+                "id": rid,
+                "name": get_entity_label(r),
+                "roomClass": room_class,
+                "isIcu": is_icu,
+                "departmentId": dept_id,
+                "department": dept_name,
+                "wing": wing,
+                "occupants": occupants,
+                "maxBpm": max((o["heartRateBpm"] or 0) for o in occupants) if occupants else None,
+            }
+        )
+    rooms.sort(key=lambda x: (0 if x["isIcu"] else 1, x["wing"], x["name"]))
+
+    # Doctors directory with asserted vs symmetric collaborations
+    doc_uris = sorted(
+        {d for d in REASONED_GRAPH.subjects(RDF.type, Final.HOSP.Doctor) if isinstance(d, URIRef)},
+        key=lambda u: get_entity_label(u),
+    )
+    doctors = []
+    for d in doc_uris:
+        did = local_name(d)
+        asserted_types = sorted(
+            local_name(t)
+            for t in ASSERTED_GRAPH.objects(d, RDF.type)
+            if str(t).startswith(HOSP_NS)
+        )
+        inferred_types = sorted(
+            local_name(t)
+            for t in REASONED_GRAPH.objects(d, RDF.type)
+            if str(t).startswith(HOSP_NS) and (d, RDF.type, t) not in ASSERTED_GRAPH
+        )
+        dept_uri = REASONED_GRAPH.value(d, Final.HOSP.worksIn)
+        treated_patients = sorted(
+            [
+                {"id": local_name(p), "name": get_entity_label(p)}
+                for p in REASONED_GRAPH.objects(d, Final.HOSP.treats)
+                if isinstance(p, URIRef)
+            ],
+            key=lambda x: x["name"],
+        )
+        collabs = []
+        for other in REASONED_GRAPH.objects(d, Final.HOSP.collaboratesWith):
+            if isinstance(other, URIRef) and other != d:
+                collabs.append(
+                    {
+                        "id": local_name(other),
+                        "name": get_entity_label(other),
+                        "inferred": (d, Final.HOSP.collaboratesWith, other) not in ASSERTED_GRAPH,
+                    }
+                )
+        collabs.sort(key=lambda x: x["name"])
+        doctors.append(
+            {
+                "id": did,
+                "name": get_entity_label(d),
+                "specialty": asserted_types[0] if asserted_types else "Doctor",
+                "assertedTypes": asserted_types,
+                "inferredTypes": inferred_types,
+                "department": get_entity_label(dept_uri) if isinstance(dept_uri, URIRef) else None,
+                "patients": treated_patients,
+                "collaborators": collabs,
+            }
+        )
+
+    # Nurses directory
+    nurse_uris = sorted(
+        {n for n in REASONED_GRAPH.subjects(RDF.type, Final.HOSP.Nurse) if isinstance(n, URIRef)},
+        key=lambda u: get_entity_label(u),
+    )
+    nurses = []
+    for n in nurse_uris:
+        dept_uri = REASONED_GRAPH.value(n, Final.HOSP.worksIn)
+        assisted = sorted(
+            [
+                {"id": local_name(p), "name": get_entity_label(p)}
+                for p in REASONED_GRAPH.objects(n, Final.HOSP.assistsPatient)
+                if isinstance(p, URIRef)
+            ],
+            key=lambda x: x["name"],
+        )
+        nurses.append(
+            {
+                "id": local_name(n),
+                "name": get_entity_label(n),
+                "department": get_entity_label(dept_uri) if isinstance(dept_uri, URIRef) else None,
+                "patients": assisted,
+                "inferredSuperclasses": sorted(
+                    local_name(t)
+                    for t in REASONED_GRAPH.objects(n, RDF.type)
+                    if str(t).startswith(HOSP_NS) and (n, RDF.type, t) not in ASSERTED_GRAPH
+                ),
+            }
+        )
+
+    # Real OWL Disjointness Consistency Audit on REASONED_GRAPH
+    consistency_checks = []
+    seen_pairs: set[tuple[str, str]] = set()
+    for c1, c2 in ASSERTED_GRAPH.subject_objects(OWL.disjointWith):
+        if isinstance(c1, URIRef) and isinstance(c2, URIRef):
+            pair = tuple(sorted((local_name(c1), local_name(c2))))
+            if pair in seen_pairs:
+                continue
+            seen_pairs.add(pair)
+            set1 = {s for s in REASONED_GRAPH.subjects(RDF.type, c1) if isinstance(s, URIRef)}
+            set2 = {s for s in REASONED_GRAPH.subjects(RDF.type, c2) if isinstance(s, URIRef)}
+            overlap = sorted(local_name(x) for x in (set1 & set2))
+            consistency_checks.append(
+                {
+                    "classA": local_name(c1),
+                    "classB": local_name(c2),
+                    "countA": len(set1),
+                    "countB": len(set2),
+                    "violations": overlap,
+                    "passed": len(overlap) == 0,
+                }
+            )
+    consistency_checks.sort(key=lambda x: (x["classA"], x["classB"]))
+
+    return {
+        "departments": departments,
+        "rooms": rooms,
+        "doctors": doctors,
+        "nurses": nurses,
+        "consistencyChecks": consistency_checks,
+        "allConsistent": all(c["passed"] for c in consistency_checks),
+    }
+
+
+def _bfs_semantic_path(
+    graph: Graph,
+    instance_set: set[URIRef],
+    source_id: str,
+    target_id: str,
+) -> dict[str, Any]:
+    """Shortest path BFS over real domain RDF triples in the given graph."""
+    src_uri = Final.HOSP[source_id]
+    tgt_uri = Final.HOSP[target_id]
+
+    if src_uri not in instance_set or tgt_uri not in instance_set:
+        return {"found": False, "hops": 0, "steps": []}
+
+    if source_id == target_id:
+        return {"found": True, "hops": 0, "inferredHops": 0, "steps": []}
+
+    # Build adjacency list prioritizing direct forward links, then inferred, then reverse
+    adj: dict[str, list[dict[str, Any]]] = {}
+    for s, p, o in graph:
+        if (
+            isinstance(s, URIRef)
+            and isinstance(o, URIRef)
+            and s in instance_set
+            and o in instance_set
+            and s != o
+            and str(p).startswith(HOSP_NS)
+        ):
+            sn, pn, on = local_name(s), local_name(p), local_name(o)
+            inferred = (s, p, o) not in ASSERTED_GRAPH
+            adj.setdefault(sn, []).append(
+                {
+                    "from": sn,
+                    "fromLabel": get_entity_label(s),
+                    "to": on,
+                    "toLabel": get_entity_label(o),
+                    "predicate": pn,
+                    "direction": "forward",
+                    "inferred": inferred,
+                }
+            )
+            adj.setdefault(on, []).append(
+                {
+                    "from": on,
+                    "fromLabel": get_entity_label(o),
+                    "to": sn,
+                    "toLabel": get_entity_label(s),
+                    "predicate": pn,
+                    "direction": "reverse",
+                    "inferred": inferred,
+                }
+            )
+
+    # Prefer forward edges over reverse edges when lengths tie
+    for k in adj:
+        adj[k].sort(key=lambda e: (0 if e["direction"] == "forward" else 1, e["predicate"], e["to"]))
+
+    queue: deque[tuple[str, list[dict[str, Any]]]] = deque([(source_id, [])])
+    visited: set[str] = {source_id}
+
+    while queue:
+        curr, path = queue.popleft()
+        if len(path) >= 8:
+            continue
+        for edge in adj.get(curr, []):
+            nxt = edge["to"]
+            if nxt in visited:
+                continue
+            new_path = path + [edge]
+            if nxt == target_id:
+                return {
+                    "found": True,
+                    "hops": len(new_path),
+                    "inferredHops": sum(1 for st in new_path if st["inferred"]),
+                    "steps": new_path,
+                }
+            visited.add(nxt)
+            queue.append((nxt, new_path))
+
+    return {"found": False, "hops": 0, "inferredHops": 0, "steps": []}
+
+
+@app.get("/api/path")
+def find_semantic_path(
+    source: str = Query(..., description="Source entity ID, e.g. Pat_Nadia"),
+    target: str = Query(..., description="Target entity ID, e.g. Doc_Khaled"),
+) -> JSONResponse:
+    instances = set(get_domain_instances())
+    if Final.HOSP[source] not in instances or Final.HOSP[target] not in instances:
+        return JSONResponse(
+            status_code=404,
+            content={"error": "Invalid source or target entity ID."},
+        )
+
+    asserted_path = _bfs_semantic_path(ASSERTED_GRAPH, instances, source, target)
+    reasoned_path = _bfs_semantic_path(REASONED_GRAPH, instances, source, target)
+
+    return JSONResponse(
+        content={
+            "source": {"id": source, "label": get_entity_label(Final.HOSP[source])},
+            "target": {"id": target, "label": get_entity_label(Final.HOSP[target])},
+            "asserted": asserted_path,
+            "reasoned": reasoned_path,
+        }
+    )

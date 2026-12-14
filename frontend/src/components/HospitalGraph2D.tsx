@@ -30,6 +30,7 @@ import type {
   GraphMode,
   GraphNode3D,
 } from '../types/hospital'
+import { useTheme } from '../context/ThemeContext'
 import { EntityDossier } from './EntityDossier'
 
 type SubgraphFilter = 'all' | 'icu' | 'care' | 'departments' | 'iot'
@@ -39,6 +40,7 @@ interface HospitalFlowData extends Record<string, unknown> {
   mode: GraphMode
   highlighted: boolean
   dimmed: boolean
+  isLight: boolean
 }
 
 // Curated clean hierarchical 2D positions so zero nodes overlap!
@@ -140,26 +142,30 @@ function CategoryIcon({ category, color }: { category: EntityCategory; color: st
 }
 
 function LuxuryEntityNode({ data }: NodeProps<Node<HospitalFlowData>>) {
-  const { node, mode, highlighted, dimmed } = data
+  const { node, mode, highlighted, dimmed, isLight } = data
   const isCriticalReasoned = node.isCriticalCare && mode === 'reasoned'
   const isNadia = node.id === 'Pat_Nadia'
   const color =
     node.category === 'Patient' && !isCriticalReasoned
       ? node.isUntypedSource && mode === 'asserted'
-        ? '#94A3B8'
-        : '#E2E8F0'
+        ? '#64748B'
+        : isLight
+          ? '#1E3A4C'
+          : '#E2E8F0'
       : node.category === 'Room' && node.isIcuRoom
-        ? '#FB7185'
+        ? '#E11D48'
         : CATEGORY_HEX[node.category] || '#94A3B8'
 
   return (
     <div
-      className={`min-w-[162px] rounded-xl border bg-[#081018]/95 px-3 py-2 shadow-lg backdrop-blur-md transition-all ${
+      className={`min-w-[162px] rounded-xl border px-3 py-2 shadow-lg backdrop-blur-md transition-all ${
+        isLight ? 'bg-white/95' : 'bg-[#081018]/95'
+      } ${
         highlighted
-          ? 'scale-105 border-[#EBD09D] shadow-[0_0_24px_rgba(212,175,110,0.45)]'
+          ? 'scale-105 border-[#D4AF6E] shadow-[0_0_24px_rgba(212,175,110,0.45)]'
           : isCriticalReasoned
             ? 'border-rose-500/55 shadow-[0_0_18px_rgba(244,63,94,0.22)]'
-            : 'border-[#D4AF6E]/25 hover:border-[#D4AF6E]/60'
+            : 'border-[#D4AF6E]/30 hover:border-[#D4AF6E]/65'
       }`}
       style={{
         opacity: dimmed ? 0.25 : 1,
@@ -220,6 +226,7 @@ export function HospitalGraph2D({
   mode,
   onModeChange,
 }: HospitalGraph2DProps) {
+  const { isLight } = useTheme()
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [filter, setFilter] = useState<SubgraphFilter>('all')
 
@@ -290,10 +297,11 @@ export function HospitalGraph2D({
             mode,
             highlighted: selectedNodeId === n.id,
             dimmed: connectedSet !== null && !connectedSet.has(n.id),
+            isLight,
           },
         }
       })
-  }, [graphData.nodes, filteredNodeIds, mode, selectedNodeId, connectedSet])
+  }, [graphData.nodes, filteredNodeIds, mode, selectedNodeId, connectedSet, isLight])
 
   const flowEdges: Edge[] = useMemo(() => {
     return graphData.edges
@@ -306,6 +314,8 @@ export function HospitalGraph2D({
         const isFocusEdge =
           selectedNodeId !== null && (e.source === selectedNodeId || e.target === selectedNodeId)
         const dimmed = selectedNodeId !== null && !isFocusEdge
+        const goldColor = isLight ? '#A87928' : '#E5C27D'
+        const tealColor = isLight ? '#0D8A7B' : '#1FB8A6'
         return {
           id: e.id,
           source: e.source,
@@ -313,20 +323,26 @@ export function HospitalGraph2D({
           label: isFocusEdge || filter !== 'all' ? `hosp:${e.predicate}` : undefined,
           animated: e.inferred,
           style: {
-            stroke: e.inferred ? '#E5C27D' : '#1FB8A6',
-            strokeWidth: isFocusEdge ? 2.4 : e.inferred ? 1.6 : 1.15,
+            stroke: e.inferred ? goldColor : tealColor,
+            strokeWidth: isFocusEdge ? 2.4 : e.inferred ? 1.7 : 1.25,
             strokeDasharray: e.inferred ? '6 4' : undefined,
-            opacity: dimmed ? 0.1 : isFocusEdge ? 1 : e.inferred ? 0.85 : 0.45,
+            opacity: dimmed ? 0.12 : isFocusEdge ? 1 : e.inferred ? 0.9 : 0.55,
           },
           labelStyle: {
-            fill: e.inferred ? '#FAF0D7' : '#A7F3D0',
+            fill: e.inferred
+              ? isLight
+                ? '#785114'
+                : '#FAF0D7'
+              : isLight
+                ? '#0B6E61'
+                : '#A7F3D0',
             fontSize: 10,
             fontFamily: 'JetBrains Mono, monospace',
             fontWeight: 600,
           },
           labelBgStyle: {
-            fill: '#070E16',
-            fillOpacity: 0.9,
+            fill: isLight ? '#FFFFFF' : '#070E16',
+            fillOpacity: 0.94,
           },
           labelBgPadding: [4, 2] as [number, number],
           labelBgBorderRadius: 6,
@@ -334,11 +350,11 @@ export function HospitalGraph2D({
             type: MarkerType.ArrowClosed,
             width: 14,
             height: 14,
-            color: e.inferred ? '#E5C27D' : '#1FB8A6',
+            color: e.inferred ? goldColor : tealColor,
           },
         }
       })
-  }, [graphData.edges, filteredNodeIds, mode, selectedNodeId, filter])
+  }, [graphData.edges, filteredNodeIds, mode, selectedNodeId, filter, isLight])
 
   const selectedNode = selectedNodeId ? nodeMap.get(selectedNodeId) || null : null
 
@@ -406,7 +422,11 @@ export function HospitalGraph2D({
       </div>
 
       {/* Interactive React Flow Canvas */}
-      <div className="relative h-[600px] w-full bg-[#04080C] lg:h-[640px]">
+      <div
+        className={`relative h-[600px] w-full lg:h-[640px] ${
+          isLight ? 'bg-[#F3EFE6]' : 'bg-[#04080C]'
+        }`}
+      >
         <ReactFlow
           nodes={flowNodes}
           edges={flowEdges}
@@ -419,14 +439,18 @@ export function HospitalGraph2D({
           onPaneClick={() => setSelectedNodeId(null)}
           proOptions={{ hideAttribution: true }}
         >
-          <Background color="rgba(212, 175, 110, 0.12)" gap={28} size={1} />
+          <Background
+            color={isLight ? 'rgba(154, 113, 44, 0.22)' : 'rgba(212, 175, 110, 0.12)'}
+            gap={28}
+            size={1.2}
+          />
           <Controls showInteractive={false} />
           <MiniMap
             nodeColor={(n) => {
               const d = n.data as HospitalFlowData | undefined
               return d ? CATEGORY_HEX[d.node.category] || '#D4AF6E' : '#D4AF6E'
             }}
-            maskColor="rgba(5, 9, 13, 0.72)"
+            maskColor={isLight ? 'rgba(244, 240, 232, 0.72)' : 'rgba(5, 9, 13, 0.72)'}
           />
         </ReactFlow>
 
