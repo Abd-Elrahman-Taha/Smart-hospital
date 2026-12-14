@@ -55,7 +55,7 @@ export function OverviewSection({
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55 }}
-        className="luxury-hero relative overflow-hidden rounded-3xl p-7 lg:p-10"
+        className="luxury-hero relative overflow-hidden rounded-2xl p-5 sm:rounded-3xl sm:p-7 lg:p-10"
       >
         <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#D4AF6E]/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-teal-500/10 blur-3xl" />
@@ -67,7 +67,7 @@ export function OverviewSection({
               <ShinyText text="W3C RDF · RDFS · OWL 2 RL · Zero-Terminal Observatory" />
             </div>
 
-            <h1 className="font-display text-4xl leading-[1.08] font-medium tracking-tight text-[#F4F1EA] sm:text-5xl lg:text-[54px]">
+            <h1 className="font-display text-3xl leading-[1.1] font-medium tracking-tight text-[#F4F1EA] sm:text-5xl lg:text-[54px]">
               Precision Clinical{' '}
               <span className="text-champagne-gradient italic">Semantic Intelligence</span>
             </h1>
@@ -81,23 +81,23 @@ export function OverviewSection({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <button
               onClick={() => {
                 setGraphView('3d')
                 onSpotlightNadia()
               }}
-              className="group flex items-center gap-2 rounded-2xl border border-[#D4AF6E]/55 bg-gradient-to-r from-[#D4AF6E]/25 to-[#EBD09D]/12 px-5 py-3 text-xs font-semibold tracking-wide text-[#FAF0D7] shadow-[0_0_32px_-10px_rgba(212,175,110,0.65)] transition hover:border-[#EBD09D] hover:from-[#D4AF6E]/35"
+              className="group flex w-full items-center justify-center gap-2 rounded-2xl border border-[#D4AF6E]/55 bg-gradient-to-r from-[#D4AF6E]/25 to-[#EBD09D]/12 px-4 py-3 text-xs font-semibold tracking-wide text-[#FAF0D7] shadow-[0_0_32px_-10px_rgba(212,175,110,0.65)] transition hover:border-[#EBD09D] hover:from-[#D4AF6E]/35 sm:w-auto sm:px-5"
             >
-              <HiOutlineSparkles className="h-4 w-4 text-[#EBD09D]" />
+              <HiOutlineSparkles className="h-4 w-4 shrink-0 text-[#EBD09D]" />
               <span>Spotlight Nadia Inference in 3D</span>
-              <FaArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+              <FaArrowRight className="h-3 w-3 shrink-0 transition-transform group-hover:translate-x-0.5" />
             </button>
             <button
               onClick={() => onNavigate('command')}
-              className="flex items-center gap-2 rounded-2xl border border-emerald-400/35 bg-emerald-500/12 px-5 py-3 text-xs font-semibold text-emerald-100 transition hover:border-emerald-300/60 hover:bg-emerald-500/20"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-emerald-400/35 bg-emerald-500/12 px-4 py-3 text-xs font-semibold text-emerald-100 transition hover:border-emerald-300/60 hover:bg-emerald-500/20 sm:w-auto sm:px-5"
             >
-              <FaTerminal className="h-3.5 w-3.5 text-emerald-300" />
+              <FaTerminal className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
               <span>Open Web Command Deck</span>
             </button>
           </div>
@@ -209,28 +209,28 @@ export function OverviewSection({
           </div>
 
           {/* 3D vs 2D React Graph Switcher */}
-          <div className="flex items-center gap-1 rounded-2xl border border-[#D4AF6E]/30 bg-[#070E16] p-1">
+          <div className="flex w-full items-center gap-1 rounded-2xl border border-[#D4AF6E]/30 bg-[#070E16] p-1 sm:w-auto">
             <button
               onClick={() => setGraphView('3d')}
-              className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+              className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap transition sm:flex-none sm:px-3.5 ${
                 graphView === '3d'
                   ? 'bg-gradient-to-r from-[#D4AF6E]/28 to-[#EBD09D]/14 text-[#FAF0D7] ring-1 ring-[#D4AF6E]/55'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <FaCube className="h-3.5 w-3.5 text-[#EBD09D]" />
-              <span>3D Three.js Observatory</span>
+              <FaCube className="h-3.5 w-3.5 shrink-0 text-[#EBD09D]" />
+              <span>3D Observatory</span>
             </button>
             <button
               onClick={() => setGraphView('2d')}
-              className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+              className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap transition sm:flex-none sm:px-3.5 ${
                 graphView === '2d'
                   ? 'bg-teal-500/22 text-teal-100 ring-1 ring-teal-400/50'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <FaProjectDiagram className="h-3.5 w-3.5 text-teal-300" />
-              <span>2D React Flow Graph</span>
+              <FaProjectDiagram className="h-3.5 w-3.5 shrink-0 text-teal-300" />
+              <span>2D React Flow</span>
             </button>
           </div>
         </div>

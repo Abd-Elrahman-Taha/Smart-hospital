@@ -60,16 +60,16 @@ export function ReasoningLabSection({
   return (
     <div className="space-y-8">
       {/* BEFORE vs AFTER REASONING HERO PROOF (CLI Option R) */}
-      <section className="luxury-panel rounded-3xl p-6 lg:p-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      <section className="luxury-panel rounded-2xl p-4 sm:rounded-3xl sm:p-6 lg:p-8">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
-            <p className="font-mono text-[11px] tracking-[0.2em] text-[#D4AF6E] uppercase">
+            <p className="font-mono text-[10.5px] tracking-[0.18em] text-[#D4AF6E] uppercase sm:text-[11px]">
               Deductive Closure Verification · CLI Option R
             </p>
-            <h2 className="mt-1 font-display text-4xl font-medium text-[#F4F1EA]">
-              Before vs. After RDFS & OWL 2 RL Reasoning
+            <h2 className="mt-1 font-display text-3xl font-medium text-[#F4F1EA] sm:text-4xl">
+              Before vs. After RDFS &amp; OWL 2 RL Reasoning
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-[#9DAAB6]">
+            <p className="mt-2 max-w-2xl text-xs text-[#9DAAB6] sm:text-sm">
               Comparing identical SPARQL queries on the raw{' '}
               <span className="text-emerald-300">{comparison.assertedTriples}-triple</span> asserted
               graph versus the{' '}
@@ -81,7 +81,7 @@ export function ReasoningLabSection({
             </p>
           </div>
 
-          <div className="flex items-center gap-4 rounded-2xl border border-[#D4AF6E]/35 bg-gradient-to-r from-[#D4AF6E]/15 to-transparent px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D4AF6E]/35 bg-gradient-to-r from-[#D4AF6E]/15 to-transparent px-4 py-3 sm:px-5 sm:py-3.5">
             <div>
               <div className="font-mono text-[10px] tracking-widest text-[#EBD09D] uppercase">
                 Total Q1–Q6 Gain

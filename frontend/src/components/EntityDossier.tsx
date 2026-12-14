@@ -54,13 +54,22 @@ export function EntityDossier({
   return (
     <AnimatePresence>
       {node && (
-        <motion.aside
-          initial={{ x: 40, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          exit={{ x: 40, opacity: 0 }}
-          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          className="luxury-panel absolute top-4 right-4 bottom-4 z-30 flex w-[345px] max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl border-[#D4AF6E]/30"
-        >
+        <>
+          {/* Mobile backdrop tap-to-close */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 z-40 bg-black/55 backdrop-blur-sm md:hidden"
+          />
+          <motion.aside
+            initial={{ y: 24, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 24, opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="luxury-panel fixed inset-x-3 top-16 bottom-20 z-50 flex flex-col overflow-hidden rounded-2xl border-[#D4AF6E]/35 md:absolute md:inset-auto md:top-4 md:right-4 md:bottom-4 md:z-30 md:w-[345px]"
+          >
           {/* Header */}
           <div className="border-b border-[#D4AF6E]/15 bg-gradient-to-b from-[#D4AF6E]/[0.08] to-transparent p-4">
             <div className="flex items-start justify-between gap-2">
@@ -276,7 +285,8 @@ export function EntityDossier({
               </div>
             </div>
           </div>
-        </motion.aside>
+          </motion.aside>
+        </>
       )}
     </AnimatePresence>
   )

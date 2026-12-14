@@ -96,31 +96,31 @@ export function ClinicalSuitesSection({
   return (
     <div className="space-y-7">
       {/* Header + 3-View Hospital Pavilion Switcher */}
-      <div className="luxury-panel rounded-3xl p-6 lg:p-8">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+      <div className="luxury-panel rounded-2xl p-4 sm:rounded-3xl sm:p-6 lg:p-8">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-6">
           <div>
-            <p className="font-mono text-[11px] tracking-[0.2em] text-[#D4AF6E] uppercase">
+            <p className="font-mono text-[10.5px] tracking-[0.18em] text-[#D4AF6E] uppercase sm:text-[11px]">
               Smart Hospital Medical Center · Clinical Command Pavilion
             </p>
-            <h2 className="mt-1 font-display text-4xl font-medium text-[#F4F1EA]">
+            <h2 className="mt-1 font-display text-3xl font-medium text-[#F4F1EA] sm:text-4xl">
               Suites, Architectural Floorplan &amp; Medical Staff
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-[#9DAAB6]">
+            <p className="mt-2 max-w-2xl text-xs text-[#9DAAB6] sm:text-sm">
               Explore every patient&apos;s live ECG monitor &amp; printable clinical dossier,
               inspect all 5 rooms across 3 hospital wings, and view the specialist &amp; nursing
               care network powered directly by <code className="font-mono text-xs text-[#EBD09D]">Final.py</code>.
             </p>
           </div>
 
-          {/* Sub-View Segmented Switcher */}
-          <div className="flex flex-wrap items-center gap-1 rounded-2xl border border-[#D4AF6E]/25 bg-[#060C12] p-1">
+          {/* Sub-View Segmented Switcher (Horizontal scroll on narrow phones) */}
+          <div className="no-scrollbar flex items-center gap-1 overflow-x-auto rounded-2xl border border-[#D4AF6E]/25 bg-[#060C12] p-1">
             {(
               [
-                ['patients', `Patient Suites (${patients.length})`, FaHeartbeat],
-                ['floorplan', `Ward Floorplan (${directory.rooms.length})`, FaHospitalAlt],
+                ['patients', `Suites (${patients.length})`, FaHeartbeat],
+                ['floorplan', `Floorplan (${directory.rooms.length})`, FaHospitalAlt],
                 [
                   'staff',
-                  `Medical Staff (${directory.doctors.length + directory.nurses.length})`,
+                  `Staff (${directory.doctors.length + directory.nurses.length})`,
                   FaUserMd,
                 ],
               ] as const
@@ -128,13 +128,13 @@ export function ClinicalSuitesSection({
               <button
                 key={id}
                 onClick={() => setSubTab(id)}
-                className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap transition sm:gap-2 sm:px-3.5 ${
                   subTab === id
                     ? 'bg-gradient-to-r from-[#D4AF6E]/25 to-[#EBD09D]/12 text-[#FAF0D7] ring-1 ring-[#D4AF6E]/50'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 text-[#D4AF6E]" />
+                <Icon className="h-3.5 w-3.5 shrink-0 text-[#D4AF6E]" />
                 <span>{label}</span>
               </button>
             ))}

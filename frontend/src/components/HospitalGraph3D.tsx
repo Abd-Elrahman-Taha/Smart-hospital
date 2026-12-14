@@ -809,33 +809,33 @@ export function HospitalGraph3D({
   return (
     <div className="luxury-panel flex w-full flex-col overflow-hidden rounded-3xl border-[#D4AF6E]/25">
       {/* CLEAN ARCHITECTURAL COCKPIT HEADER BAR — ZERO OVERLAP AT ANY VIEWPORT */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4AF6E]/15 bg-[#060C12]/95 px-4 py-3">
+      <div className="flex flex-col gap-2.5 border-b border-[#D4AF6E]/15 bg-[#060C12]/95 px-3 py-2.5 sm:px-4 sm:py-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         {/* Left: Reasoning Engine Toggle + Edge Layer Chips */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center rounded-xl border border-[#D4AF6E]/30 bg-[#04080D] p-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
+          <div className="flex flex-1 items-center rounded-xl border border-[#D4AF6E]/30 bg-[#04080D] p-1 sm:flex-none">
             <button
               onClick={() => onModeChange('asserted')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+              className={`flex-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap transition-all sm:flex-none sm:px-3 sm:text-xs ${
                 mode === 'asserted'
                   ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/45'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               <span>Asserted</span>
-              <span className="ml-1.5 font-mono text-[10px] opacity-80">
+              <span className="ml-1 font-mono text-[10px] opacity-80">
                 {graphData.stats.assertedTriples}
               </span>
             </button>
             <button
               onClick={() => onModeChange('reasoned')}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+              className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap transition-all sm:flex-none sm:px-3 sm:text-xs ${
                 mode === 'reasoned'
                   ? 'bg-gradient-to-r from-[#D4AF6E]/30 to-[#EBD09D]/18 text-[#FAF0D7] shadow-[0_0_20px_-6px_rgba(212,175,110,0.6)] ring-1 ring-[#D4AF6E]/55'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <SparklesIcon className="h-3.5 w-3.5 text-[#EBD09D]" />
-              <span>OWL 2 RL Reasoned</span>
+              <SparklesIcon className="h-3.5 w-3.5 shrink-0 text-[#EBD09D]" />
+              <span>OWL Reasoned</span>
               <span className="font-mono text-[10px] text-[#F5DFAF]">
                 {graphData.stats.reasonedTriples.toLocaleString()}
               </span>
@@ -869,15 +869,15 @@ export function HospitalGraph3D({
           </div>
         </div>
 
-        {/* Right: Camera Presets + Orbit & Label Controls */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-[#081018] p-1">
-            <Compass className="mx-1 h-3.5 w-3.5 text-[#D4AF6E]" />
+        {/* Right: Camera Presets + Orbit & Label Controls (horizontal scroll on phones) */}
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+          <div className="flex shrink-0 items-center gap-1 rounded-xl border border-white/10 bg-[#081018] p-1">
+            <Compass className="mx-1 h-3.5 w-3.5 shrink-0 text-[#D4AF6E]" />
             {(Object.keys(CAMERA_PRESETS) as CameraPresetKey[]).map((key) => (
               <button
                 key={key}
                 onClick={() => handlePreset(key)}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition ${
+                className={`rounded-lg px-2 py-1 text-[11px] font-medium whitespace-nowrap transition sm:px-2.5 ${
                   activePreset === key
                     ? 'bg-[#D4AF6E]/22 text-[#F7E8C8] ring-1 ring-[#D4AF6E]/45'
                     : 'text-slate-400 hover:bg-white/[0.04] hover:text-white'
@@ -918,7 +918,7 @@ export function HospitalGraph3D({
 
       {/* FULL-WIDTH 3D WEBGL VIEWPORT */}
       <div
-        className={`relative h-[580px] w-full lg:h-[630px] ${
+        className={`relative h-[400px] w-full sm:h-[520px] lg:h-[630px] ${
           isLight ? 'bg-[#F2EDE3]' : 'bg-[#04080C]'
         }`}
       >
@@ -1051,16 +1051,16 @@ export function HospitalGraph3D({
       </div>
 
       {/* CLEAN BOTTOM CATEGORY LEGEND BAR */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#D4AF6E]/15 bg-[#060C12]/95 px-4 py-2.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Layers className="mr-1 h-3.5 w-3.5 text-[#D4AF6E]" />
+      <div className="flex flex-col gap-2 border-t border-[#D4AF6E]/15 bg-[#060C12]/95 px-3 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-4">
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:pb-0">
+          <Layers className="mr-1 h-3.5 w-3.5 shrink-0 text-[#D4AF6E]" />
           {ALL_CATEGORIES.map((cat) => {
             const active = enabledCategories.has(cat)
             return (
               <button
                 key={cat}
                 onClick={() => toggleCategory(cat)}
-                className={`flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-medium transition ${
+                className={`flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-medium whitespace-nowrap transition ${
                   active
                     ? 'border-white/15 bg-white/[0.06] text-[#F4F1EA]'
                     : 'border-white/5 bg-transparent text-slate-500 opacity-50'

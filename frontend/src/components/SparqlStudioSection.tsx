@@ -145,17 +145,17 @@ export function SparqlStudioSection({ queriesList }: SparqlStudioSectionProps) {
   return (
     <div className="space-y-6">
       {/* Studio Top Bar */}
-      <div className="luxury-panel flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
+      <div className="luxury-panel flex flex-col justify-between gap-4 rounded-2xl p-4 sm:rounded-3xl sm:p-6 lg:flex-row lg:items-center">
         <div>
-          <p className="font-mono text-[11px] tracking-[0.2em] text-[#D4AF6E] uppercase">
+          <p className="font-mono text-[10.5px] tracking-[0.18em] text-[#D4AF6E] uppercase sm:text-[11px]">
             SPARQL 1.1 Query Engine · Powered Live by Final.STATIC_QUERIES
           </p>
-          <h2 className="mt-1 font-display text-4xl font-medium text-[#F4F1EA]">
+          <h2 className="mt-1 font-display text-3xl font-medium text-[#F4F1EA] sm:text-4xl">
             Clinical SPARQL Query Studio (Q1–Q17)
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           {/* Asserted vs Reasoned Switch */}
           <div className="flex items-center rounded-2xl border border-[#D4AF6E]/25 bg-[#070E15] p-1">
             <button
@@ -192,10 +192,34 @@ export function SparqlStudioSection({ queriesList }: SparqlStudioSectionProps) {
         </div>
       </div>
 
+      {/* Mobile Query Quick-Picker (< lg) so phone users see results immediately without scrolling 17 items */}
+      <div className="luxury-panel rounded-2xl p-4 lg:hidden">
+        <label className="mb-1.5 block font-mono text-[10px] tracking-widest text-[#D4AF6E] uppercase">
+          Select SPARQL Query (Q1–Q17)
+        </label>
+        <select
+          value={selectedId}
+          onChange={(e) => setSelectedId(Number(e.target.value))}
+          className="w-full rounded-xl border border-[#D4AF6E]/35 bg-[#060C12] px-3 py-2.5 text-xs font-medium text-[#F4F1EA] outline-none focus:border-[#D4AF6E]"
+        >
+          {categories.map((cat) => (
+            <optgroup key={cat} label={cat}>
+              {allQueries
+                .filter((q) => q.category === cat)
+                .map((q) => (
+                  <option key={q.id} value={q.id}>
+                    {q.code} — {q.title.split('(')[0].replace('INTERACTIVE — ', '').trim()}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+        </select>
+      </div>
+
       {/* Main Two-Column Studio Workspace */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left Query Catalog Sidebar */}
-        <aside className="luxury-panel max-h-[760px] space-y-5 overflow-y-auto rounded-3xl p-4 lg:col-span-4">
+        {/* Left Query Catalog Sidebar (Desktop) */}
+        <aside className="luxury-panel hidden max-h-[760px] space-y-5 overflow-y-auto rounded-3xl p-4 lg:col-span-4 lg:block">
           {categories.map((cat) => (
             <div key={cat}>
               <div className="mb-2 px-2 font-mono text-[10px] font-semibold tracking-[0.18em] text-[#D4AF6E] uppercase">

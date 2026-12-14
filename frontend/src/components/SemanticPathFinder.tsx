@@ -59,7 +59,7 @@ export function SemanticPathFinder({ nodes }: SemanticPathFinderProps) {
   }, [source, target])
 
   return (
-    <SpotlightCard className="rounded-3xl p-6 lg:p-8">
+    <SpotlightCard className="rounded-2xl p-4 sm:rounded-3xl sm:p-6 lg:p-8">
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
           <div className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-[#D4AF6E] uppercase">
@@ -75,8 +75,8 @@ export function SemanticPathFinder({ nodes }: SemanticPathFinderProps) {
           </p>
         </div>
 
-        {/* Preset Demo Chips */}
-        <div className="flex flex-wrap gap-1.5">
+        {/* Preset Demo Chips (smooth horizontal scroll on phones) */}
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:pb-0">
           {PRESET_PATHS.map((p) => (
             <button
               key={p.label}
@@ -84,7 +84,7 @@ export function SemanticPathFinder({ nodes }: SemanticPathFinderProps) {
                 setSource(p.source)
                 setTarget(p.target)
               }}
-              className={`rounded-xl border px-3 py-1.5 text-[11px] font-medium transition ${
+              className={`shrink-0 rounded-xl border px-3 py-1.5 text-[11px] font-medium whitespace-nowrap transition ${
                 source === p.source && target === p.target
                   ? 'border-[#D4AF6E]/60 bg-[#D4AF6E]/20 text-[#FAF0D7]'
                   : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-[#D4AF6E]/40'

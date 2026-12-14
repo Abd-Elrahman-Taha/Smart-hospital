@@ -28,18 +28,18 @@ export function PatientReportModal({ patient, onClose }: PatientReportModalProps
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-2 backdrop-blur-md sm:items-center sm:p-4"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 10 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ duration: 0.22 }}
             onClick={(e) => e.stopPropagation()}
-            className="luxury-panel max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border-[#D4AF6E]/40 p-6 lg:p-8"
+            className="luxury-panel max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl border-[#D4AF6E]/40 p-4 sm:p-6 lg:p-8"
           >
             {/* Official Hospital Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-[#D4AF6E]/20 pb-5">
+            <div className="flex flex-col justify-between gap-3 border-b border-[#D4AF6E]/20 pb-4 sm:flex-row sm:items-start sm:pb-5">
               <div className="flex items-center gap-3.5">
                 <div className="hospital-crest-emblem flex h-12 w-12 items-center justify-center rounded-2xl border border-[#D4AF6E]/45 bg-gradient-to-br from-[#14222D] to-[#081018]">
                   <FaHospitalAlt className="h-5 w-5 text-[#EBD09D]" />

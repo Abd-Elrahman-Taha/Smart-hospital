@@ -102,7 +102,7 @@ export default function App() {
     ontology
 
   return (
-    <div className="clinical-grid-bg relative min-h-screen">
+    <div className="clinical-grid-bg relative min-h-screen overflow-x-clip">
       <Navbar
         activeTab={activeTab}
         onSelectTab={(tab) => {
@@ -117,7 +117,7 @@ export default function App() {
         allConsistent={directory?.allConsistent ?? true}
       />
 
-      <main className="mx-auto max-w-[1480px] px-5 py-7 lg:px-8 lg:py-9">
+      <main className="mx-auto max-w-[1480px] px-3.5 py-5 pb-24 sm:px-5 sm:py-7 lg:px-8 lg:py-9 lg:pb-10">
         {loading ? (
           <div className="luxury-panel flex min-h-[70vh] flex-col items-center justify-center rounded-3xl p-10 text-center">
             <div className="relative h-14 w-14">
@@ -220,7 +220,7 @@ export default function App() {
       </main>
 
       {/* Luxury Architectural Footer */}
-      <footer className="no-print mt-10 border-t border-[#D4AF6E]/15 bg-[#04070B]/90">
+      <footer className="no-print mt-8 border-t border-[#D4AF6E]/15 bg-[#04070B]/90 pb-20 lg:mt-10 lg:pb-0">
         <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-4 px-5 py-6 text-xs text-[#7D8C9A] lg:px-8">
           <div className="flex items-center gap-2.5">
             <FaShieldAlt className="h-4 w-4 text-[#D4AF6E]" />

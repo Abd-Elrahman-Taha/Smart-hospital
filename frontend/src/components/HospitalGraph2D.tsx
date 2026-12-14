@@ -361,12 +361,12 @@ export function HospitalGraph2D({
   return (
     <div className="luxury-panel flex w-full flex-col overflow-hidden rounded-3xl border-[#D4AF6E]/25">
       {/* React Flow Cockpit Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4AF6E]/15 bg-[#060C12]/95 px-4 py-3">
+      <div className="flex flex-col gap-2.5 border-b border-[#D4AF6E]/15 bg-[#060C12]/95 px-3 py-2.5 sm:px-4 sm:py-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center rounded-xl border border-[#D4AF6E]/30 bg-[#04080D] p-1">
+          <div className="flex flex-1 items-center rounded-xl border border-[#D4AF6E]/30 bg-[#04080D] p-1 sm:flex-none">
             <button
               onClick={() => onModeChange('asserted')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+              className={`flex-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap transition sm:flex-none sm:px-3 sm:text-xs ${
                 mode === 'asserted'
                   ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/45'
                   : 'text-slate-400 hover:text-white'
@@ -376,31 +376,31 @@ export function HospitalGraph2D({
             </button>
             <button
               onClick={() => onModeChange('reasoned')}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+              className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap transition sm:flex-none sm:px-3 sm:text-xs ${
                 mode === 'reasoned'
                   ? 'bg-[#D4AF6E]/22 text-[#FAF0D7] ring-1 ring-[#D4AF6E]/55'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <HiOutlineSparkles className="h-3.5 w-3.5 text-[#EBD09D]" />
-              <span>OWL Reasoned ({graphData.stats.reasonedTriples.toLocaleString()})</span>
+              <HiOutlineSparkles className="h-3.5 w-3.5 shrink-0 text-[#EBD09D]" />
+              <span>OWL ({graphData.stats.reasonedTriples.toLocaleString()})</span>
             </button>
           </div>
 
-          <span className="font-mono text-[10px] text-[#8E9BA8]">
+          <span className="hidden font-mono text-[10px] text-[#8E9BA8] sm:inline">
             {flowNodes.length} nodes · {flowEdges.length} directed RDF edges
           </span>
         </div>
 
-        {/* Sub-Graph View Presets */}
-        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-[#081018] p-1">
+        {/* Sub-Graph View Presets (smooth horizontal scroll on phones) */}
+        <div className="no-scrollbar flex items-center gap-1 overflow-x-auto rounded-xl border border-white/10 bg-[#081018] p-1">
           {(
             [
               ['all', 'Full Hospital'],
-              ['icu', 'ICU & Nadia Proof'],
-              ['care', 'Care Roster (Q4/Q5)'],
-              ['departments', 'Dept Tree (Q7)'],
-              ['iot', 'IoT Vitals (Q9)'],
+              ['icu', 'ICU & Nadia'],
+              ['care', 'Care Roster'],
+              ['departments', 'Dept Tree'],
+              ['iot', 'IoT Vitals'],
             ] as Array<[SubgraphFilter, string]>
           ).map(([id, label]) => (
             <button
@@ -409,7 +409,7 @@ export function HospitalGraph2D({
                 setFilter(id)
                 setSelectedNodeId(id === 'icu' ? 'Pat_Nadia' : null)
               }}
-              className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
+              className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition ${
                 filter === id
                   ? 'bg-[#D4AF6E]/22 text-[#FAF0D7] ring-1 ring-[#D4AF6E]/45'
                   : 'text-slate-400 hover:bg-white/[0.04] hover:text-white'
@@ -423,7 +423,7 @@ export function HospitalGraph2D({
 
       {/* Interactive React Flow Canvas */}
       <div
-        className={`relative h-[600px] w-full lg:h-[640px] ${
+        className={`relative h-[430px] w-full sm:h-[540px] lg:h-[640px] ${
           isLight ? 'bg-[#F3EFE6]' : 'bg-[#04080C]'
         }`}
       >
@@ -446,6 +446,7 @@ export function HospitalGraph2D({
           />
           <Controls showInteractive={false} />
           <MiniMap
+            className="hidden sm:block"
             nodeColor={(n) => {
               const d = n.data as HospitalFlowData | undefined
               return d ? CATEGORY_HEX[d.node.category] || '#D4AF6E' : '#D4AF6E'

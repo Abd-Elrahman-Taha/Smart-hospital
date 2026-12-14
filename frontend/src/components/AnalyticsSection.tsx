@@ -54,22 +54,22 @@ export function AnalyticsSection({
   return (
     <div className="space-y-7">
       {/* Executive Header + Animated CountUp Summary Strip */}
-      <div className="luxury-panel rounded-3xl p-6 lg:p-8">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+      <div className="luxury-panel rounded-2xl p-5 sm:rounded-3xl sm:p-6 lg:p-8">
+        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end lg:gap-6">
           <div>
-            <p className="font-mono text-[11px] tracking-[0.2em] text-[#D4AF6E] uppercase">
+            <p className="font-mono text-[10.5px] tracking-[0.18em] text-[#D4AF6E] uppercase sm:text-[11px]">
               Live React Graphs · Computed Directly from Final.py SPARQL Aggregations
             </p>
-            <h2 className="mt-1 font-display text-4xl font-medium text-[#F4F1EA]">
-              Clinical Telemetry & Semantic Analytics Suite
+            <h2 className="mt-1 font-display text-3xl font-medium text-[#F4F1EA] sm:text-4xl">
+              Clinical Telemetry &amp; Semantic Analytics Suite
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-[#9DAAB6]">
+            <p className="mt-2 max-w-2xl text-xs text-[#9DAAB6] sm:text-sm">
               Visualizing Q9 cardiac alerts, Q11 physician caseloads, Q12 EGP treatment billing,
               Q13 severity–BPM correlation, and OWL 2 RL knowledge expansion in real time.
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
             <div className="rounded-2xl border border-[#D4AF6E]/25 bg-[#060C12] px-4 py-3 text-center">
               <div className="font-mono text-[9px] tracking-widest text-[#8E9BA8] uppercase">
                 Total Billing

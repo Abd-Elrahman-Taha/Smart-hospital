@@ -228,40 +228,42 @@ export function CommandDeckSection({
             e.preventDefault()
             runChoice(cmdInput)
           }}
-          className="mt-6 flex flex-wrap gap-2.5"
+          className="mt-5 flex flex-col gap-2.5 sm:mt-6 sm:flex-row sm:flex-wrap"
         >
-          <div className="relative min-w-[260px] flex-1">
-            <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 font-mono text-xs text-[#D4AF6E]">
+          <div className="relative min-w-0 flex-1 sm:min-w-[260px]">
+            <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 font-mono text-xs text-[#D4AF6E] sm:left-4">
               hosp&gt;
             </span>
             <input
               type="text"
               value={cmdInput}
               onChange={(e) => setCmdInput(e.target.value)}
-              placeholder="Type any CLI option (1–17, R, A, S) or click any luxury card below..."
-              className="w-full rounded-2xl border border-[#D4AF6E]/28 bg-[#050A0F] py-3 pr-4 pl-16 font-mono text-xs text-[#F4F1EA] outline-none placeholder:text-slate-500 focus:border-[#EBD09D]"
+              placeholder="Type option (1–17, R, A, S) or tap below..."
+              className="w-full rounded-2xl border border-[#D4AF6E]/28 bg-[#050A0F] py-3 pr-4 pl-14 font-mono text-xs text-[#F4F1EA] outline-none placeholder:text-slate-500 focus:border-[#EBD09D] sm:pl-16"
             />
           </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex items-center gap-2 rounded-2xl border border-[#D4AF6E]/55 bg-gradient-to-r from-[#D4AF6E]/28 to-[#EBD09D]/14 px-5 py-3 text-xs font-semibold text-[#FAF0D7] transition hover:border-[#EBD09D] hover:from-[#D4AF6E]/40"
-          >
-            <FaPlay className="h-3 w-3" />
-            <span>{loading ? 'Executing...' : 'Execute Option'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowCustomBox((v) => !v)}
-            className={`flex items-center gap-2 rounded-2xl border px-4 py-3 text-xs font-medium transition ${
-              showCustomBox
-                ? 'border-teal-400/55 bg-teal-500/18 text-teal-200'
-                : 'border-white/12 bg-white/[0.04] text-slate-300 hover:border-[#D4AF6E]/45 hover:text-white'
-            }`}
-          >
-            <FaCode className="h-3.5 w-3.5" />
-            <span>Custom SPARQL Input</span>
-          </button>
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-[#D4AF6E]/55 bg-gradient-to-r from-[#D4AF6E]/28 to-[#EBD09D]/14 px-4 py-3 text-xs font-semibold text-[#FAF0D7] transition hover:border-[#EBD09D] hover:from-[#D4AF6E]/40 sm:flex-none sm:px-5"
+            >
+              <FaPlay className="h-3 w-3" />
+              <span>{loading ? 'Running...' : 'Execute'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowCustomBox((v) => !v)}
+              className={`flex flex-1 items-center justify-center gap-2 rounded-2xl border px-3.5 py-3 text-xs font-medium transition sm:flex-none sm:px-4 ${
+                showCustomBox
+                  ? 'border-teal-400/55 bg-teal-500/18 text-teal-200'
+                  : 'border-white/12 bg-white/[0.04] text-slate-300 hover:border-[#D4AF6E]/45 hover:text-white'
+              }`}
+            >
+              <FaCode className="h-3.5 w-3.5" />
+              <span>Custom SPARQL</span>
+            </button>
+          </div>
         </form>
 
         {cmdError && (

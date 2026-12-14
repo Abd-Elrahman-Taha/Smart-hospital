@@ -467,3 +467,21 @@ html[data-theme="light"] .hospital-crest-emblem {
     display: none !important;
   }
 }
+
+/* Smooth Mobile Horizontal Chip Scrollers */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Light Theme Mobile Bottom Navigation Dock */
+html[data-theme="light"] .mobile-bottom-dock {
+  background-color: rgba(252, 249, 244, 0.94) !important;
+  border-color: rgba(166, 125, 56, 0.28) !important;
+  box-shadow: 0 -8px 28px rgba(16, 34, 44, 0.1) !important;
+}
+
