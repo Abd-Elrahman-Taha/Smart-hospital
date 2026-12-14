@@ -1,0 +1,10 @@
+frontend/node_modules
+__pycache__
+**/__pycache__
+*.pyc
+.venv
+venv
+*.pdf
+smart_hospital.ttl
+smart_hospital_reasoned.ttl
+start_app.ps1

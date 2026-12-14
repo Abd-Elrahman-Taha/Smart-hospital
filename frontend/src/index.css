@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #05090d;
+  --color-obsidian-soft: #0a1118;
+  --color-obsidian-elevated: #0f1922;
+  --color-ivory: #f4f1ea;
+  --color-ivory-muted: #a6b0ba;
+  --color-champagne: #d4af6e;
+  --color-champagne-bright: #ebd09d;
+  --color-emerald-clinic: #1fb8a6;
+  --color-crimson-icu: #f43f5e;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #05090d;
+    color: #f4f1ea;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: "lnum" 1, "tnum" 1;
+  }
+
+  .font-display {
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: "lnum" 1, "tnum" 1;
+  }
+
+  .font-num {
+    font-family: var(--font-sans);
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: "lnum" 1, "tnum" 1;
+    letter-spacing: -0.025em;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: #05090d;
+    background-image:
+      radial-gradient(ellipse 80% 55% at 50% -12%, rgba(31, 184, 166, 0.09), transparent 65%),
+      radial-gradient(ellipse 55% 40% at 88% 8%, rgba(212, 175, 110, 0.07), transparent 60%),
+      radial-gradient(ellipse 45% 40% at 10% 85%, rgba(212, 175, 110, 0.045), transparent 65%);
+  }
+}
+
+/* Luxury Obsidian Glass Surfaces */
+.luxury-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 26, 36, 0.82) 0%,
+    rgba(8, 14, 21, 0.92) 100%
+  );
+  border: 1px solid rgba(212, 175, 110, 0.16);
+  box-shadow:
+    0 24px 64px -24px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.luxury-panel-hover {
+  transition: border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.luxury-panel-hover:hover {
+  border-color: rgba(212, 175, 110, 0.38);
+  box-shadow:
+    0 28px 72px -20px rgba(0, 0, 0, 0.86),
+    0 0 40px -18px rgba(212, 175, 110, 0.22),
+    inset 0 1px 0 0 rgba(235, 208, 157, 0.14);
+}
+
+.gold-hairline {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 175, 110, 0.45) 50%,
+    transparent 100%
+  );
+}
+
+.text-champagne-gradient {
+  background: linear-gradient(135deg, #f6e7c8 0%, #d4af6e 55%, #b88c44 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Subtle Architectural Grid Overlay */
+.clinical-grid-bg {
+  background-size: 48px 48px;
+  background-image:
+    linear-gradient(to right, rgba(212, 175, 110, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 175, 110, 0.03) 1px, transparent 1px);
+}
+
+/* Refined Dark-Gold Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(5, 9, 13, 0.8);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 110, 0.25);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 110, 0.48);
+}
+
+/* Animated ECG Path Glow */
+@keyframes ecg-scroll {
+  0% {
+    stroke-dashoffset: 320;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ecg-trace {
+  stroke-dasharray: 320;
+  animation: ecg-scroll var(--ecg-duration, 2.2s) linear infinite;
+}
+
+/* Custom Luxury Range Slider */
+input[type="range"].luxury-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(212, 175, 110, 0.14);
+  height: 4px;
+  border-radius: 999px;
+  outline: none;
+}
+
+input[type="range"].luxury-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f3dca9 0%, #c69a4b 100%);
+  border: 2px solid #05090d;
+  box-shadow: 0 0 14px rgba(212, 175, 110, 0.65);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+input[type="range"].luxury-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+/* React Bits Inspired Shiny Metallic Sweep */
+@keyframes shiny-sweep {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+.shiny-text {
+  background-image: linear-gradient(
+    115deg,
+    rgba(212, 175, 110, 0.85) 35%,
+    rgba(255, 248, 228, 1) 50%,
+    rgba(212, 175, 110, 0.85) 65%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shiny-sweep 4.5s linear infinite;
+}
+
+/* React Flow Luxury Obsidian Overrides */
+.react-flow__controls {
+  background: rgba(8, 14, 21, 0.92) !important;
+  border: 1px solid rgba(212, 175, 110, 0.28) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65) !important;
+}
+
+.react-flow__controls-button {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  fill: #d4af6e !important;
+  color: #d4af6e !important;
+}
+
+.react-flow__controls-button:hover {
+  background: rgba(212, 175, 110, 0.16) !important;
+}
+
+.react-flow__minimap {
+  background: rgba(6, 11, 17, 0.92) !important;
+  border: 1px solid rgba(212, 175, 110, 0.25) !important;
+  border-radius: 14px !important;
+}
+
+.react-flow__attribution {
+  display: none !important;
+}
+

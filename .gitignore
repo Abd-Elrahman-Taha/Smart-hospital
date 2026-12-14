@@ -1,0 +1,24 @@
+# Dependencies
+frontend/node_modules/
+node_modules/
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# Build & Deploy Outputs
+frontend/dist/
+.vercel/
+
+# Generated RDF Exports
+smart_hospital.ttl
+smart_hospital_reasoned.ttl
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+*.log
